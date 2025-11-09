@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-blue
+  namespace: aceest
+  labels: { app: aceest, color: blue }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: aceest, color: blue }
+  template:
+    metadata:
+      labels: { app: aceest, color: blue, tier: stable }
+    spec:
+      containers:
+      - name: web
+        image: ${IMAGE}
+        env:
+        - name: THEME_COLOR
+          value: "blue"
+        - name: APP_VERSION
+          value: "${TAG}"
+        ports: [{ containerPort: 8080 }]
+        readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 3 }

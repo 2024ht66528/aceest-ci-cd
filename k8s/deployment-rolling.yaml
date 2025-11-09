@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aceest-deploy
+  namespace: aceest
+  labels:
+    app: aceest
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: aceest
+      tier: stable
+  template:
+    metadata:
+      labels:
+        app: aceest
+        tier: stable
+    spec:
+      containers:
+      - name: web
+        image: ${IMAGE}
+        env:
+        - name: APP_VERSION
+          value: "${TAG}"
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10

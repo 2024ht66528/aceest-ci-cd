@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: aceest-svc-canary
+  namespace: aceest
+spec:
+  selector:
+    app: aceest
+    tier: stable
+  ports:
+  - port: 80
+    targetPort: 8080
